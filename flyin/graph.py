@@ -6,7 +6,7 @@ from flyin.models import Connection, MapData, Zone
 
 class Network:
     """Graph view of parsed map: zones are nodes, connections are edges.
-    
+
     Attributes:
         nb_drones: Number of drones to route.
         start: Name of the start hub.
@@ -43,7 +43,7 @@ class Network:
 
         def link(self, a: str, b: str) -> Connection:
             """Return the connection between ''a'' and ''b''.
-            
+
             Raises:
                 KeyError: if the two zones are not connected.
                 """
