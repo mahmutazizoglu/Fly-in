@@ -37,18 +37,18 @@ class Network:
             if not self.zones[name].enterable:
                 raise NoPathError(f"hub '{name}' is blocked")
 
-        def neighbours(self, name: str) -> list[str]:
-            """Zones one connection away from ''name'', in file order."""
-            return self._neighbours[name]
+    def neighbours(self, name: str) -> list[str]:
+        """Zones one connection away from ''name'', in file order."""
+        return self._neighbours[name]
 
-        def link(self, a: str, b: str) -> Connection:
-            """Return the connection between ''a'' and ''b''.
+    def link(self, a: str, b: str) -> Connection:
+        """Return the connection between ''a'' and ''b''.
 
-            Raises:
-                KeyError: if the two zones are not connected.
-                """
-            return self._links[frozenset((a, b))]
+        Raises:
+            KeyError: if the two zones are not connected.
+        """
+        return self._links[frozenset((a, b))]
 
-        def move_cost(self, name: str) -> int:
-            """Turns needed to fly INTO zone ''name'' (2 for restricted)."""
-            return self.zones[name].zone_type.cost
+    def move_cost(self, name: str) -> int:
+        """Turns needed to fly INTO zone ''name'' (2 for restricted)."""
+        return self.zones[name].zone_type.cost
