@@ -3,7 +3,9 @@
 import sys
 
 from flyin.errors import FlyInError
+from flyin.graph import Network
 from flyin.parser import MapParser
+from flyin.pathfinder import distances_to_end, shortest_path
 
 
 def main(argv: list[str]) -> int:
@@ -13,6 +15,9 @@ def main(argv: list[str]) -> int:
         return 1
     try:
         data = MapParser(argv[1]).parse()
+        net = Network(data)
+        dist = distances_to_end(net)
+        path = shortest_path(net, dist)
         print(f"{data.nb_drones} drones, {len(data.zones)} zones, "
               f"start={data.start}, end={data.end}")
         for zone in data.zones.values():
@@ -21,6 +26,8 @@ def main(argv: list[str]) -> int:
         print(f"{len(data.connections)} connections")
         for link in data.connections:
             print(f" {link.name:<22} capacity={link.max_link_capacity}")
+        print(f"shortest path ({dist[net.start]} turns): "
+              + " -> ".join(path))
     except FlyInError as err:
         print(f"Error: {err}", file=sys.stderr)
         return 1
