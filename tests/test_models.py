@@ -1,8 +1,10 @@
 """Unit tests for flyin.models (not graded, for our own safety)."""
 
+from dataclasses import FrozenInstanceError
+
 import pytest
 
-from flyin.models import Connection, Zone, ZoneType
+from flyin.models import Connection, Step, Zone, ZoneType
 
 
 def test_zone_costs() -> None:
@@ -26,3 +28,11 @@ def test_connection_key_is_order_independent() -> None:
     """a-b and b-a must be detected as the same connection."""
     assert Connection("a", "b").key == Connection("b", "a").key
     assert Connection("a", "b").other("a") == "b"
+
+
+def test_step_is_frozen_and_comparable() -> None:
+    """Two equal steps compare equal, and a step cannot be changed."""
+    assert Step("a") == Step("a", flying=False)
+    assert Step("a") != Step("a", flying=True)
+    with pytest.raises(FrozenInstanceError):
+        Step("a").zone = "b"  # type: ignore[misc]

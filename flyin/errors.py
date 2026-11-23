@@ -22,3 +22,10 @@ class ParseError(FlyInError):
 
 class NoPathError(FlyInError):
     """Raised when no valid path connects the start and end hubs."""
+
+
+class SimulationError(FlyInError):
+    """Raised when a drone plan breaks a movement or capacity rule.
+
+    this means the planner has a bug: a correct planner never triggers it.
+    """

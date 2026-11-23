@@ -112,3 +112,17 @@ class MapData:
     connections: list[Connection] = field(default_factory=list)
     start: Optional[str] = None
     end: Optional[str] = None
+
+
+@dataclass(frozen=True)
+class Step:
+    """Where one drone is at the END of one turn.
+
+    Attributes:
+        zone: The zone the drone is in , or is flying towards.
+        flying: True while the drone is still on the connection towards
+            a restricted zone  (first turn of a 2-turn move).
+    """
+
+    zone: str
+    flying: bool = False
