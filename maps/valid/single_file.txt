@@ -1,0 +1,9 @@
+# One narrow corridor: drones must fly in single file
+nb_drones: 3
+start_hub: s 0 0
+end_hub: e 3 0
+hub: a 1 0
+hub: b 2 0
+connection: s-a
+connection: a-b
+connection: b-e

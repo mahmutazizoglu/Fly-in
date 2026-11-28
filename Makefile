@@ -2,7 +2,7 @@ PYTHON	= python3
 MAIN 	= fly_in.py
 MAP		?= maps/example.txt
 
-.PHONY: install run debug clean lint lint-strict test errors
+.PHONY: install run debug clean lint lint-strict test errors valid
 
 install:
 	$(PYTHON) -m pip install -r requirements.txt
@@ -31,4 +31,9 @@ test:
 errors:
 	@for f in maps/errors/*.txt; do \
 		echo "== $$f"; $(PYTHON) $(MAIN) $$f 2>&1 || true; \
+	done
+
+valid:
+	@for f in maps/valid/*.txt; do \
+		echo "== $$f"; $(PYTHON) $(MAIN) $$f || true; \
 	done

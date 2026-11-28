@@ -8,6 +8,7 @@ from flyin.errors import SimulationError
 from flyin.graph import Network
 from flyin.models import Step
 from flyin.parser import MapParser
+from flyin.pathfinder import convoy_plans, distances_to_end, shortest_path
 from flyin.simulation import Simulator
 
 
@@ -121,3 +122,22 @@ def test_restricted_rules(tmp_path: Path) -> None:
 def test_no_drones(tmp_path: Path) -> None:
     """With no plans there is nothing to simulate."""
     assert Simulator(network(tmp_path, LINE), {}).run() == []
+
+
+def test_convoy_plans(tmp_path: Path) -> None:
+    """Drone n waits n turns at the start, then flies the whole path."""
+    net = network(tmp_path, HUBS + "hub: r 1 0 [zone=restricted]\n"
+                  "connection: s-r\nconnection: r-e\n")
+    plans = convoy_plans(net, ["s", "r", "e"])
+    assert plans == {1: steps("s", "~r", "r", "e"),
+                     2: steps("s", "s", "~r", "r", "e")}
+
+
+def test_convoy_on_example_is_valid() -> None:
+    """The convoy passes the referee on the subject's example."""
+    net = Network(MapParser("maps/example.txt").parse())
+    plans = convoy_plans(net, shortest_path(net, distances_to_end(net)))
+    lines = Simulator(net, plans).run()
+    assert len(lines) == 7
+    assert lines[0] == "D1-corridorA"
+    assert lines[-1] == "D5-goal"
