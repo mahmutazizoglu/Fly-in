@@ -62,9 +62,11 @@ class Zone:
         return self.zone_type is not ZoneType.BLOCKED
 
 
-@dataclass
+@dataclass(frozen=True)
 class Connection:
     """A bidirectional edge between two zones.
+
+    Frozen (read-only) so that it is hashable and can be a dict key.
 
     Attributes:
         a: Name of the first zone.
