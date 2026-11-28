@@ -114,7 +114,7 @@ class Simulator:
             zone = self.net.zones[name]
             if not zone.unlimited and count > zone.max_drones:
                 raise SimulationError(
-                    f"turn {turn}: zone '{name} holds {count} drones "
+                    f"turn {turn}: zone '{name}' holds {count} drones "
                     f"(max {zone.max_drones})")
         for link, count in on_link.items():
             if count > link.max_link_capacity:
