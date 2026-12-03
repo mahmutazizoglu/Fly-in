@@ -1,0 +1,10 @@
+# Two equal branches: two drones can arrive every turn
+nb_drones: 4
+start_hub: s 0 0
+end_hub: e 2 0
+hub: a 1 1
+hub: b 1 -1
+connection: s-a
+connection: s-b
+connection: a-e
+connection: b-e

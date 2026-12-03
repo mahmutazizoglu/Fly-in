@@ -4,7 +4,7 @@ import heapq
 
 from flyin.errors import NoPathError
 from flyin.graph import Network
-from flyin.models import Step, ZoneType
+from flyin.models import ZoneType
 
 
 def distances_to_end(net: Network) -> dict[str, int]:
@@ -52,21 +52,3 @@ def shortest_path(net: Network, dist: dict[str, int]) -> list[str]:
         here = options[0]
         path.append(here)
     return path
-
-
-def convoy_plans(net: Network, path: list[str]) -> dict[int, list[Step]]:
-    """Send every drone along ''path'', one drone leaving per turn.
-
-    Simple and always valid: each drone is exactly one turn behind the
-    previous one, so no zone or link is ever shared. Slow, because only
-    one path is used (a smarter scheduler replaces this soon)
-    """
-    route: list[Step] = []
-    for zone in path[1:]:
-        if net.move_cost(zone) == 2:
-            route.append(Step(zone, flying=True))
-        route.append(Step(zone))
-    plans: dict[int, list[Step]] = {}
-    for drone in range(1, net.nb_drones + 1):
-        plans[drone] = [Step(net.start)] * drone + route
-    return plans

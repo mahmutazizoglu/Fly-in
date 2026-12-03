@@ -5,7 +5,7 @@ import sys
 from flyin.errors import FlyInError
 from flyin.graph import Network
 from flyin.parser import MapParser
-from flyin.pathfinder import convoy_plans, distances_to_end, shortest_path
+from flyin.scheduler import schedule
 from flyin.simulation import Simulator
 
 
@@ -16,8 +16,7 @@ def main(argv: list[str]) -> int:
         return 1
     try:
         net = Network(MapParser(argv[1]).parse())
-        path = shortest_path(net, distances_to_end(net))
-        lines = Simulator(net, convoy_plans(net, path)).run()
+        lines = Simulator(net, schedule(net)).run()
     except FlyInError as err:
         print(f"Error: {err}", file=sys.stderr)
         return 1
