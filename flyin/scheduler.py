@@ -5,7 +5,7 @@ from typing import Iterator, Optional
 
 from flyin.errors import SimulationError
 from flyin.graph import Network
-from flyin.models import Step
+from flyin.models import Step, ZoneType
 from flyin.pathfinder import distances_to_end
 from flyin.reservations import ReservationTable
 
@@ -33,6 +33,8 @@ def schedule(net: Network) -> dict[int, list[Step]]:
 def plan_drone(net: Network, dist: dict[str, int],
                table: ReservationTable) -> list[Step]:
     """A-star from (start, 0) to the end hub at the earliest free turn.
+    out of the heap is the earliest possible arrival. When two nodes are
+    equally good, the one in a priority zone is taken first
 
     The cost of a node (zone, turn) is its turn, and ``dist[zone]`` is a
     lower bound of turns still needed, so the first end node taken
@@ -45,9 +47,10 @@ def plan_drone(net: Network, dist: dict[str, int],
     limit = table.last_turn + dist[net.start]
     start: Node = (net.start, 0)
     parent: dict[Node, Optional[Node]] = {start: None}
-    heap: list[tuple[int, int, str]] = [(dist[net.start], 0, net.start)]
+    heap: list[tuple[int, int, bool, str]] = [
+        (dist[net.start], 0, False, net.start)]
     while heap:
-        _, turn, zone = heapq.heappop(heap)
+        _, turn, _, zone = heapq.heappop(heap)
         if zone == net.end:
             return _build_plan(parent, (zone, turn))
         for node in _moves(net, table, zone, turn):
@@ -57,7 +60,9 @@ def plan_drone(net: Network, dist: dict[str, int],
             if arrive + dist[nxt] > limit:
                 continue
             parent[node] = (zone, turn)
-            heapq.heappush(heap, (arrive + dist[nxt], arrive, nxt))
+            not_priority = net.zones[nxt].zone_type is not ZoneType.PRIORITY
+            heapq.heappush(heap,
+                           (arrive + dist[nxt], arrive, not_priority, nxt))
     raise SimulationError("no free route found for a drone")
 
 

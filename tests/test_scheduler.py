@@ -69,6 +69,16 @@ def test_drone_waits_inside_a_zone(tmp_path: Path) -> None:
     assert Simulator(net, plans).turns == 4
 
 
+def test_priority_zone_wins_a_tie(tmp_path: Path) -> None:
+    """Two equally short routes: the one through the priority zone wins."""
+    net = network(tmp_path, "nb_drones: 1\nstart_hub: s 0 0\n"
+                  "end_hub: e 2 0\nhub: a 1 1\n"
+                  "hub: b 1 -1 [zone=priority]\n"
+                  "connection: s-a\nconnection: s-b\n"
+                  "connection: a-e\nconnection: b-e\n")
+    assert schedule(net) == {1: steps("s", "b", "e")}
+
+
 @pytest.mark.parametrize("path, turns", [
     ("maps/example.txt", 5),
     ("maps/valid/restricted_queue.txt", 4),
