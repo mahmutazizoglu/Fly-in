@@ -68,3 +68,39 @@ class Visualizer:
             target = self.plans[drone][turn].zone
             words.append(self._paint(word, target))
         return " ".join(words)
+
+    def board(self, turn: int) -> list[str]:
+        """Describe where every drone is at the end of one turn.
+
+        Returns one title line, then one line per zone that has drones
+        in it (in map order) and one per zone that drones are flying
+        to. Delivered drones are only counted.
+        """
+        inside: dict[str, list[int]] = {}
+        flying: dict[str, list[int]] = {}
+        delivered = 0
+        for drone in sorted(self, self.plans):
+            plan = self.plans[drone]
+            step = plan[min(turn, len(plan) - 1)]
+            if step.flying:
+                flying.setdefault(step.zone, []).append(drone)
+            elif step.zone == self.net.end:
+                delivered += 1
+            else:
+                inside.setdefault(step.zone, []).append(drone)
+        lines = [f"== turn {turn}: {delivered}/{len(self.plans)} delivered"]
+        for name, zone in self.net.items():
+            if name in inside:
+                room = ("" if zone.unlimited
+                        else f" ({len(inside[name])} / {zone.max_drones})")
+                lines.append(self._paint(
+                    f"   {name}{room}: {_ids(inside[name])}", name))
+            if name in flying:
+                lines.append(self._paint(
+                    f"   flying to {name}: {_ids(flying[name])}", name))
+        return lines
+
+
+def _ids(drones: list[int]) -> str:
+    """Turn ``[1, 3]`` into ``"D1 D3"``."""
+    return " ".join(f"D{drone}" for drone in drones)
