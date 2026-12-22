@@ -79,7 +79,7 @@ class Visualizer:
         inside: dict[str, list[int]] = {}
         flying: dict[str, list[int]] = {}
         delivered = 0
-        for drone in sorted(self, self.plans):
+        for drone in sorted(self.plans):
             plan = self.plans[drone]
             step = plan[min(turn, len(plan) - 1)]
             if step.flying:
@@ -89,10 +89,10 @@ class Visualizer:
             else:
                 inside.setdefault(step.zone, []).append(drone)
         lines = [f"== turn {turn}: {delivered}/{len(self.plans)} delivered"]
-        for name, zone in self.net.items():
+        for name, zone in self.net.zones.items():
             if name in inside:
                 room = ("" if zone.unlimited
-                        else f" ({len(inside[name])} / {zone.max_drones})")
+                        else f" ({len(inside[name])}/{zone.max_drones})")
                 lines.append(self._paint(
                     f"   {name}{room}: {_ids(inside[name])}", name))
             if name in flying:
