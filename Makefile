@@ -40,3 +40,6 @@ valid:
 
 bench:
 	$(PYTHON) bench.py
+
+visual:
+	$(PYTHON) $(MAIN) $(MAP) --visual

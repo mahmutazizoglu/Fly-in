@@ -11,6 +11,8 @@ possible.
 ```
 make install
 make run MAP=maps/example.txt
+make visual MAP=maps/example.txt
+python3 fly_in.py maps/example.txt --no-color
 make lint
 ```
 
