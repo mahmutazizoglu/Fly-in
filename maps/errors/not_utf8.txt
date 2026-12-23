@@ -1,0 +1,5 @@
+# Latin-1, not UTF-8: the zone name below has a one-byte e-acute
+nb_drones: 1
+start_hub: café 0 0
+end_hub: e 1 0
+connection: café-e

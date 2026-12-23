@@ -1,5 +1,6 @@
 """Read  a Fly-in map file and turn it into a MapData object"""
 
+import re
 from typing import Optional
 
 from flyin.errors import FlyInError, ParseError
@@ -7,6 +8,8 @@ from flyin.models import Connection, MapData, Zone, ZoneType
 
 ZONE_KEYS: frozenset[str] = frozenset({"zone", "color", "max_drones"})
 LINK_KEYS: frozenset[str] = frozenset({"max_link_capacity"})
+INTEGER: re.Pattern[str] = re.compile(r"-?[0-9]+")
+"""An optional minus and ASCII digits only: no '+', '-' or spaces."""
 
 
 class MapParser:
@@ -33,10 +36,13 @@ class MapParser:
             ParseError: on the first invalid line.
             """
         try:
-            with open(self.path, encoding="utf-8") as file:
+            with open(self.path, encoding="utf-8-sig") as file:
                 lines: list[str] = file.readlines()
         except OSError as err:
             raise FlyInError(f"cannot read '{self.path}': {err.strerror}")
+        except UnicodeDecodeError:
+            raise FlyInError(
+                f"cannot read '{self.path}': not a UTF-8 text file")
         for line_no, raw in enumerate(lines, start=1):
             line: str = self._strip_comment(raw)
             if line:
@@ -186,10 +192,9 @@ class MapParser:
     @staticmethod
     def _int(line_no: int, what: str, text: str) -> int:
         """convert text to integer or raise a ParseError naming the field."""
-        try:
-            return int(text)
-        except ValueError:
+        if not INTEGER.fullmatch(text):
             raise ParseError(line_no, f"{what} must be an integer: '{text}'")
+        return int(text)
 
     @classmethod
     def _positive_int(cls, line_no: int, what: str, text: str) -> int:

@@ -117,3 +117,27 @@ def test_missing_file() -> None:
     """A missing file is a clean FlyInError, not a crash."""
     with pytest.raises(FlyInError):
         MapParser("does/not/exist.txt").parse()
+
+
+def test_not_utf8_file(tmp_path: Path) -> None:
+    """A file that is not UTF-8 text is a clean FlyInError."""
+    file = tmp_path / "map.txt"
+    file.write_bytes(b"nb_drones: 1\nhub: caf\xe9 0 0\n")
+    with pytest.raises(FlyInError) as info:
+        MapParser(str(file)).parse()
+    assert "not a UTF-8 text file" in str(info.value)
+
+
+def test_byte_order_mark_is_ignored(tmp_path: Path) -> None:
+    """Some editors start the file with an invisible BOM character."""
+    file = tmp_path / "map.txt"
+    file.write_bytes(b"\xef\xbb\xbf" + HUBS.encode())
+    assert MapParser(str(file)).parse().nb_drones == 2
+
+
+@pytest.mark.parametrize("value", ["1_000", "+3", "\u0663", "3.0", ""])
+def test_only_plain_integers(tmp_path: Path, value: str) -> None:
+    """int() accepts '1_000', '+3' and other digits; the map may not."""
+    with pytest.raises(ParseError) as info:
+        parse_text(tmp_path, f"nb_drones: {value}\n").parse()
+    assert "must be an integer" in info.value.reason
