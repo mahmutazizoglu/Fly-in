@@ -1,0 +1,12 @@
+# 500 drones on two routes: about 13 KB of output, more than one 4 KB write
+nb_drones: 500
+start_hub: s 0 0
+end_hub: e 3 0
+hub: a 1 1 [max_drones=3]
+hub: b 1 -1
+hub: c 2 0 [zone=priority color=green]
+connection: s-a
+connection: s-b
+connection: a-c [max_link_capacity=2]
+connection: b-c
+connection: c-e [max_link_capacity=3]

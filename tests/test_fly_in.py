@@ -1,4 +1,6 @@
 """Tests for the command line of fly_in.py (Day 8)."""
+import subprocess
+import sys
 
 import pytest
 
@@ -34,3 +36,16 @@ def test_bad_arguments_print_usage(
     """Wrong number of files or an unknown option: usage, exit code 1."""
     assert main(argv) == 1
     assert capsys.readouterr().err.startswith("usage:")
+
+
+def test_closed_pipe_is_not_a_crash() -> None:
+    """'| head -1' closes the pipe early: no traceback, exit code 1."""
+    with subprocess.Popen(
+            [sys.executable, "fly_in.py", "maps/stress/many_drones.txt"],
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE) as proc:
+        assert proc.stdout is not None and proc.stderr is not None
+        proc.stdout.readline()
+        proc.stdout.close()
+        err = proc.stderr.read().decode()
+    assert "Traceback" not in err
+    assert proc.returncode == 1

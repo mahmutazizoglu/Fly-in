@@ -1,5 +1,6 @@
 """Entry point: ''python3 fly_in.py <map_file>[--no-color] [--visual]''."""
 
+import os
 import sys
 
 from flyin.errors import FlyInError
@@ -41,5 +42,24 @@ def main(argv: list[str]) -> int:
     return 0
 
 
+def run() -> int:
+    """Call main() and turn the last two kind of crash into exit codes.
+
+    BrokenPipeError: the program reading our output stopped early
+    (''python3 fly_in.py map | head -1''). KeyboardInterrupt: Ctrl+C.
+    """
+    try:
+        code = main(sys.argv)
+        sys.stdout.flush()
+    except BrokenPipeError:
+        devnull = os.open(os.devnull, os.O_WRONLY)
+        os.dup2(devnull, sys.stdout.fileno())
+        return 1
+    except KeyboardInterrupt:
+        print("\ninterrupted", file=sys.stderr)
+        return 130
+    return code
+
+
 if __name__ == "__main__":
-    sys.exit(main(sys.argv))
+    sys.exit(run())
