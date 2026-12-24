@@ -1,0 +1,5 @@
+# The end hub is restricted: every arrival takes 2 turns
+nb_drones: 2
+start_hub: s 0 0
+end_hub: e 1 0 [zone=restricted color=red]
+connection: s-e
